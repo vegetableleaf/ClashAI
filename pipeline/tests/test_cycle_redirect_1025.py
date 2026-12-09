@@ -1,6 +1,7 @@
 """Plan A 10-25: reward_terms rocket_cycle (free chip Rockets only) and king_redirect (own king HP absorbed after a redirect
 Tornado). Pure learner-side tests on synthetic crown records (row_terms), the bound, crown_cfg, and off == unchanged."""
 import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
 
 from pipeline import reward_terms as RT
 from pipeline.rl_royale import crown_cfg

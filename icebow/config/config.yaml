@@ -1,0 +1,36 @@
+# Board calibration for the icebow deck -- the SCREEN <-> BOARD mapping every placement goes through.
+#
+# Read by exactly one place: pipeline/obs_contract.py:board_warp(), which is handed the path by
+# pipeline/decks/icebow.yaml (`config:`). It is turned into clashrl.actions.BoardWarp, which is
+# tower-anchored when the anchors below are present and degrades to the single affine
+# `env.arena_region` box when they are not (icebow/src/clashrl/actions.py:55-155).
+#
+# Why the anchors matter: the screen draws the arena with PERSPECTIVE (measured frame-per-board slope
+# ~0.87 near the enemy side, ~0.69 mid-board, ~0.96 near our king), so one affine rectangle cannot be
+# right in more than one band. The affine box is a usable approximation, not a calibrated warp.
+#
+# TODO(calibration) -- MEASURED ANCHOR BLOCK IS MISSING. The values below were never committed to this
+# checkout. Until they are filled in, board_warp() runs the affine fallback and says so with a warning.
+# Supply them from a recording of your own device/resolution, in FRAME-normalised coordinates
+# (0..1 across/down the captured frame), then delete this TODO:
+#
+#   env:
+#     my_towers:    [[x, y], [x, y], [x, y]]   # L princess, R princess, king -- mine, bottom of frame
+#     enemy_towers: [[x, y], [x, y], [x, y]]   # same order, top of frame
+#     board_edges:  {top: t, river: r, bottom: b, left: l, right: rt}   # measured field/river lines
+#
+# `action.grid` is deliberately ABSENT. It is part of the observation/action contract a checkpoint was
+# trained against, so writing it here would silently invalidate every existing checkpoint.
+
+# Board geometry the anchors are expressed against. Ground truth, not calibration:
+# pipeline/obs_contract.py TILES_X/TILES_Y, KING_TILE, PRINCESS_TILE (engine units 1000/tile).
+sim:
+  board:
+    tiles_x: 18
+    tiles_y: 32
+    king_tile: [9.0, 3.0]          # tiles from the side wall / from the back wall
+    princess_tile: [3.5, 6.5]
+
+# Affine fallback: the playfield rectangle in frame-normalised coordinates (actions.py default).
+env:
+  arena_region: [0.03, 0.10, 0.97, 0.86]

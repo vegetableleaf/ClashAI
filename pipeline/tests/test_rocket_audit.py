@@ -5,6 +5,9 @@ import numpy as np
 import pytest
 
 ROOT=Path(__file__).resolve().parents[2]
+MINERS=ROOT/'scratchpad/gauntlet/L70/gen_v31'   # gitignored working tree, absent from a clean checkout
+pytestmark=pytest.mark.skipif(not (MINERS/'mine_rockets.py').is_file(),
+                             reason='needs the gitignored mining scripts under scratchpad/gauntlet/L70/gen_v31/')
 
 
 def module(name):

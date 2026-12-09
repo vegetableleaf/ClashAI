@@ -24,12 +24,31 @@ fed to a model; opponent elixir is estimated from public events (`pipeline/opp_e
 
 ## Running
 
-These steps have not been tested on a clean install.
+Python 3.12+ (`royalegym` and the current numpy wheels require it; `requirements.txt` holds the version ranges).
+Commands below are POSIX; on Windows a venv puts them in `.venv\Scripts\` instead of `.venv/bin/`.
 
 ```
-python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
-export ROYALE_RUNTIME=unpinned-linux   # the RoyaleSim and RoyaleGym installed in this venv
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt          # + pytest if you want to run the tests: requirements-dev.txt
 
+export ROYALE_RUNTIME=unpinned-linux    # use the RoyaleSim and RoyaleGym installed in this venv
+```
+
+### Tests
+
+```
+python -m pytest -q
+```
+
+This is the offline lane CI runs (`.github/workflows/tests.yml`): no GPU, no engine, no datasets. Anything that needs
+torch, a pinned RoyaleSim runtime, or data that is not in this repository skips itself instead of erroring, so the suite
+is green on a clean checkout and reports exactly what it could not exercise. With the full `requirements.txt` installed
+the same command also runs the model and simulator tests.
+
+### Training and evaluation
+
+```
 # reinforcement learning on the simulator: --smoke runs a tiny check, key=value overrides pipeline/rl_royale.yaml
 python -m pipeline.rl_royale --config pipeline/rl_royale.yaml --run smoke --smoke
 
@@ -37,6 +56,10 @@ python -m pipeline.rl_royale --config pipeline/rl_royale.yaml --run smoke --smok
 python -m pipeline.e1_eval --help
 ```
 
-Checkpoints and datasets are not in this repository, so training needs an initial checkpoint and a replay pool of your own
-(see the `init` and `pool` keys in `pipeline/rl_royale.yaml`). `tools/` downloads a public replay set.
+These are not covered by CI: checkpoints and datasets are not in this repository, so training needs an initial checkpoint
+and a replay pool of your own (see the `init` and `pool` keys in `pipeline/rl_royale.yaml`), and the simulator path needs
+a pinned RoyaleSim build (see `pipeline/royale_runtime.py`). `tools/` downloads a public replay set.
+
+Paths such as `research/ext/` and `icebow/data/` are referenced by the configs but are deliberately not committed; the
+`scratchpad/` files that *are* tracked (the pinned runtime manifests and the league deck list) are the exceptions.
 

@@ -1,0 +1,7 @@
+# Test-runner configuration only. This repo is not packaged: `pipeline/` and `tools/` are run as
+# top-level packages from the repo root (`python -m pipeline.rl_royale`, `python -m pytest`).
+[tool.pytest.ini_options]
+testpaths = ["pipeline/tests", "tools/tests"]
+# Tests that need torch, the pinned Royale runtime, or datasets that are not in the repo skip
+# themselves at import rather than erroring, so a bare `pytest` collects everything it can.
+addopts = ["-q"]

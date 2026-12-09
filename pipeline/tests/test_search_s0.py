@@ -22,7 +22,7 @@ try:
     from pipeline.royale_env import RoyaleSelfPlayEnv
     from pipeline import search_s0 as S
     from pipeline import e1_eval as E
-except ImportError:                                   # no royalegym in this venv
+except (ImportError, RuntimeError):                   # no royalegym in this venv, or no pinned runtime checkout
     RoyaleSelfPlayEnv = None
 
 ICEBOW = ["Tornado", "Tesla@evolution", "IceWizard", "Xbow", "Rocket", "Knight@evolution", "Log", "Skeletons"]
