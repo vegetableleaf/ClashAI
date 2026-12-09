@@ -1,6 +1,13 @@
-numpy>=1.26
-PyYAML>=6.0
-torch
-msgspec
-royalesim
-royalegym
+# Python 3.12+ (royalegym and current numpy wheels require it; the pipeline itself is 3.11-compatible).
+# Lower bounds are the versions this repo was exercised against; upper caps stop a new major from
+# silently changing the numerics. `pipeline/royale_runtime.py` additionally pins the exact RoyaleSim
+# build when ROYALE_RUNTIME is left unset, so runtime versions there come from its build manifest.
+numpy>=1.26,<3
+PyYAML>=6.0,<7
+torch>=2.2,<3
+msgspec>=0.18,<1
+royalesim>=0.1.68,<0.2
+royalegym>=0.1.36,<0.2
+# tools/hf_to_crawl.py (pro-replay parquet -> crawl2 CSVs); imported at module level, so it is required
+# for `python -m unittest tools.tests.test_tools`.
+polars>=1.0,<3

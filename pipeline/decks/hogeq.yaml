@@ -22,7 +22,7 @@ aliases:                    # THEIR card -> OUR slot, for mining one-card-off pr
   #   skeletons <- goblins         FAIL own-half 58.6% vs 52.6%
   # Only my own side is aliased: the opponent's cards and every unit on the board keep their true names.
   cannon: tesla_evo
-config: hogeq/config/config.yaml    # BoardWarp anchors (hogeq's own calibration; identical values to icebow's today)
+config: hogeq/config/config.yaml    # BoardWarp: sim.board + env.arena_region; tower anchors TODO(calibration), same shape as icebow's
 src_dir: icebow/src                 # BoardWarp is imported from icebow's clashrl (the spec's cited file), never copied
 crawl_dir: hogeq/data/royaleapi
 data_dir: hogeq/data

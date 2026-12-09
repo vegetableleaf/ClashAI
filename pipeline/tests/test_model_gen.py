@@ -8,6 +8,8 @@ That makes the S1-equivalence test possible: an ``S1Model`` wrapped to the gener
 IDENTICAL numbers from ``eval_gen.evaluate`` and ``train_s1.evaluate``.
 """
 from __future__ import annotations
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
 
 import json
 import shutil

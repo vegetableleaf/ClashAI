@@ -1,0 +1,11 @@
+# Development/test extras on top of requirements.txt.
+#
+# The test suite is written so that everything needing torch, the pinned Royale runtime, or datasets
+# that are not in the repo SKIPS itself instead of erroring, which means CI can run it with only the
+# light half of requirements.txt installed:
+#
+#     pip install numpy PyYAML polars pytest && python -m pytest -q
+#
+# Install the full requirements.txt when you want to run the model/simulator tests for real.
+-r requirements.txt
+pytest>=8,<10

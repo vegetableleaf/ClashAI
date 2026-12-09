@@ -1,4 +1,8 @@
 """Learned target residual integration, model loading and source compatibility."""
+
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import copy
 import tempfile
 from pathlib import Path

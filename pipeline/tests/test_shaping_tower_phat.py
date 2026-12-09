@@ -5,6 +5,8 @@ sum_t F_t = Phi(T) - Phi(0) = -Phi(0) at gamma 1, and sum_t (prod_{i<t} gamma_i)
     icebow/.venv/Scripts/python.exe -m unittest pipeline.tests.test_shaping_tower_phat -v
 """
 from __future__ import annotations
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
 
 import sys
 import unittest

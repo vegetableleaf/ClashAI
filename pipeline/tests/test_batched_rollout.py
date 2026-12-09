@@ -2,6 +2,10 @@
 actor path's decide returns on the same heads and RNGs (sample_decide_batch for a group, styled_decisions per row), and
 every decide of a round shares ONE cell wave. Engine-free; the end-to-end identity on real matches is
 """
+
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import types
 
 import numpy as np
