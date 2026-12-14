@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+import warnings
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
@@ -428,15 +429,34 @@ _WARPS: dict[Path, Any] = {}
 
 def board_warp(deck: Deck):
     """The deck's ``clashrl.actions.BoardWarp`` (imported from ``deck.src_dir``, never copied), built from
-    the deck's config.yaml: tower anchors + board_edges + sim.board, arena_box as the affine fallback."""
+    the deck's config.yaml: tower anchors + board_edges + sim.board, arena_box as the affine fallback.
+
+    A deck whose ``config:`` is missing is a hard error naming the file, not a raw ``FileNotFoundError``
+    from ``read_text``: every placement, label and reward goes through this warp, so silently building one
+    from nothing would misplace plays instead of failing. An existing config with no tower anchors is legal
+    (BoardWarp's affine mode) but warned about once, because the affine box is an approximation.
+    """
     if deck.config not in _WARPS:
+        if not deck.config.is_file():
+            raise FileNotFoundError(
+                f"{deck.name}: the deck yaml's `config:` names {deck.config}, which does not exist. "
+                f"It supplies BoardWarp's tower anchors (env.my_towers / env.enemy_towers / env.board_edges), "
+                f"the board's tile geometry (sim.board) and the affine fallback (env.arena_region). "
+                f"Start from icebow/config/config.yaml, which documents every key.")
         src = str(deck.src_dir)
         if src not in sys.path:
             sys.path.insert(0, src)
         from clashrl.actions import BoardWarp  # noqa: E402  -- icebow/src/clashrl/actions.py:55-155
         cfg = _Cfg(yaml.safe_load(deck.config.read_text(encoding="utf-8")) or {})
         box = cfg.get("action", "arena_box", default=None) or cfg.get("env", "arena_region", default=[0.03, 0.10, 0.97, 0.86])
-        _WARPS[deck.config] = BoardWarp(cfg, *[float(v) for v in box])
+        warp = BoardWarp(cfg, *[float(v) for v in box])
+        if not warp.ok:
+            warnings.warn(
+                f"{deck.name}: {deck.config} has no env.my_towers/env.enemy_towers anchors, so BoardWarp falls "
+                f"back to the single affine arena_region box. That is a close approximation, not a calibrated "
+                f"warp -- the screen is perspective, so placements far from the box's anchors drift by tiles. "
+                f"See the TODO(calibration) block in that file.", RuntimeWarning, stacklevel=2)
+        _WARPS[deck.config] = warp
     return _WARPS[deck.config]
 
 

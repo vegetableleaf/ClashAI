@@ -1,5 +1,6 @@
 """Owner 10-25 lethal_quiet: the finishing Rocket / Log skips an enemy princess something else damaged in the last second."""
 import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
 
 from pipeline import decision_options as DO
 

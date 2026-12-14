@@ -4,6 +4,8 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import torch
 
 from pipeline import branch_score as B

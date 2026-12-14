@@ -1,4 +1,8 @@
 """Owner 10-25 barrel_lane: Knight / Ice Wizard / Skeletons / Tornado answering an enemy Goblin Barrel go to its lane."""
+
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import numpy as np
 import torch
 

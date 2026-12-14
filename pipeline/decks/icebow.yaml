@@ -11,7 +11,8 @@ cards:                      # 8 slots, deck order
   - knight_evo
   - the_log
   - skeletons
-config: icebow/config/config.yaml   # BoardWarp anchors: env.my_towers / enemy_towers / board_edges, sim.board, action.arena_box
+config: icebow/config/config.yaml   # BoardWarp: sim.board + env.arena_region; the tower anchors are TODO(calibration) there
+                                     #   (pipeline/tests/test_deck_config.py fails if this file goes missing again)
 src_dir: icebow/src                 # where clashrl.actions.BoardWarp is imported from (shared by both decks)
 crawl_dir: icebow/data/royaleapi    # pro replay crawl (battles.csv, plays.csv, crawl2/)
 data_dir: icebow/data

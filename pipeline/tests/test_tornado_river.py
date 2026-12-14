@@ -1,5 +1,9 @@
 """--tornado-river (owner 2026-10-14): a Tornado cannot drag GROUND troops over the river (RoyaleSim 0.1.33, measured in
 """
+
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import numpy as np
 
 from pipeline import vocab

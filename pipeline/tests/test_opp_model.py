@@ -10,6 +10,8 @@ import math
 
 import numpy as np
 import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import torch
 
 from pipeline.model_gen import SLOT_TICKS, DeckEncoder, GenModel, load_model, slot_nll

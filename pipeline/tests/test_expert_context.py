@@ -3,6 +3,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import torch
 
 from pipeline.expert_context import probabilities, MIXTURES

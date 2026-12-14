@@ -1,4 +1,8 @@
 """Regression: the real R1t launcher must parse against its copied R1 YAML."""
+
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import re
 import shlex
 import unittest

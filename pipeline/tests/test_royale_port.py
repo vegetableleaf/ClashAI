@@ -5,10 +5,13 @@ import json
 
 import pytest
 
-from pipeline.royale_env import RoyaleSelfPlayEnv
-from pipeline.body_identity import resolve
-from pipeline import vocab
-from royalegym.protocol import MatchSetup, ShuffleMode
+try:
+    from pipeline.royale_env import RoyaleSelfPlayEnv
+    from pipeline.body_identity import resolve
+    from pipeline import vocab
+    from royalegym.protocol import MatchSetup, ShuffleMode
+except (ImportError, RuntimeError) as _exc:      # no royalegym here, or no pinned runtime checkout
+    pytest.skip(f"needs the Royale runtime: {_exc}", allow_module_level=True)
 
 DECK = ['Tornado', 'Tesla', 'IceWizard', 'Xbow', 'Rocket', 'Knight', 'Log', 'Skeletons']
 

@@ -7,6 +7,9 @@ import pytest
 from pipeline.rocket_teaching import (durable, groups, load_curriculum, sampling_probabilities,
                                      scaled_stat, sequence_rows, sha, PublicBodies)
 
+CARDS = Path(__file__).resolve().parents[2] / 'research/ext/Royale/RoyaleSim/data/derived/cards.json'
+needs_catalog = pytest.mark.skipif(not CARDS.is_file(), reason='needs RoyaleSim cards.json (research/ext is not in the repo)')
+
 
 def troop(x, y, deployment, cost=5, hp=1000, maximum=1200):
     return dict(x=x, y=y, deployment=deployment, cost=cost, hp=hp, max_hp=maximum,
@@ -41,6 +44,7 @@ def test_cost_is_per_deployment_and_excludes_unknown_shields_buildings():
         groups([troop(9000, 16000, 'same', cost=5), troop(10000, 16000, 'same', cost=4)], 1000, 300)
 
 
+@needs_catalog
 def test_catalog_damage_is_level_scaled():
     assert scaled_stat('rocket', 'damage', 11) == 1484
     assert scaled_stat('the-log', 'damage', 11) == 268
@@ -81,6 +85,7 @@ def test_sampling_refuses_missing_bucket_or_outside_pool():
         sampling_probabilities([1, 0], [0, 1], [1, 0], [0, 0])
 
 
+@needs_catalog
 def test_birth_attribution_ignores_hidden_elixir_future_plays_and_children(monkeypatch):
     import pipeline.rocket_teaching as rt
     monkeypatch.setattr(rt, 'catalog_card_form', lambda cid: ('Witch', 0))
@@ -113,7 +118,7 @@ def test_manifest_rejects_corruption_samples_and_wrong_dataset(tmp_path):
 
 
 def test_trainer_changes_weights_with_real_imitation_losses_and_loads_existing_format(tmp_path):
-    import torch
+    torch = pytest.importorskip('torch')
     from pipeline.tests.test_model_gen import toy
     from pipeline.eval_gen import GenRows
     from pipeline.model_gen import load_model, GenModel
@@ -138,6 +143,7 @@ def test_trainer_changes_weights_with_real_imitation_losses_and_loads_existing_f
 
 
 def test_streaming_subset_preserves_exact_rows(tmp_path):
+    pytest.importorskip('torch')        # train_rocket_curriculum imports torch
     import zipfile
     from pipeline.train_rocket_curriculum import take
     values = np.arange(300).reshape(100, 3).astype(np.float32)

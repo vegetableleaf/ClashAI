@@ -1,6 +1,9 @@
 """Offline tests for tools/ -- no network, no engine, temp folders only.
 
-run from the repo root:  icebow\\.venv\\Scripts\\python.exe -m unittest tools.tests.test_tools
+run from the repo root, with any Python that has requirements.txt installed:
+
+    python -m unittest tools.tests.test_tools
+
 """
 from __future__ import annotations
 
@@ -9,6 +12,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -243,21 +247,29 @@ class HfToCrawlTests(unittest.TestCase):
 
 
 class CliSmokeTests(unittest.TestCase):
+    TOOLS = sorted(p.name for p in (REPO / "tools").glob("*.py") if p.name != "__init__.py")
+
     def test_every_tool_help_runs(self):
-        for tool in ("hf_download.py", "hf_to_crawl.py", "build_degraded.py", "merge_aug.py"):
+        self.assertTrue(self.TOOLS)
+        for tool in self.TOOLS:
             with self.subTest(tool=tool):
                 r = subprocess.run([PY, str(REPO / "tools" / tool), "--help"], capture_output=True, text=True,
                                    cwd=REPO, timeout=300)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertIn("usage:", r.stdout)
 
-    def test_build_degraded_and_merge_aug_import_cleanly(self):
-        r = subprocess.run([PY, "-c", "import tools.build_degraded as b, tools.merge_aug as m; "
-                                      "print(b.REPO.name, callable(b.main), callable(m.main))"],
+    def test_readme_tool_table_matches_tools_dir(self):
+        # The table is the only index of tools/; a documented tool that no file backs (build_degraded.py was
+        # listed here and in the smoke test long after it stopped existing) is a dead end for a reader.
+        documented = set(re.findall(r"`([a-z_]+\.py)`", (REPO / "tools" / "README.md").read_text(encoding="utf-8")))
+        self.assertTrue(documented)
+        self.assertEqual(sorted(documented - set(self.TOOLS)), [])
+
+    def test_merge_aug_imports_cleanly(self):
+        r = subprocess.run([PY, "-c", "import tools.merge_aug as m; print(callable(m.main))"],
                            capture_output=True, text=True, cwd=REPO, timeout=300)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.split()[1:], ["True", "True"])
-        self.assertEqual(Path(r.stdout.split()[0]).name, REPO.name)
+        self.assertEqual(r.stdout.split(), ["True"])
 
 
 if __name__ == "__main__":

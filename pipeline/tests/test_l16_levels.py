@@ -1,6 +1,9 @@
 """L16 opt-in match levels, with real catalog clamping and legacy config compatibility."""
 from __future__ import annotations
 
+import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 import hashlib
 import json
 import sys

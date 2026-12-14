@@ -3,6 +3,8 @@ import hashlib,importlib.util,json,sys
 from pathlib import Path
 import numpy as np
 import pytest
+pytest.importorskip("torch")        # torch-backed module: skip cleanly instead of an import error
+
 from pipeline.rocket_context import load_weight_artifact,require_weight_artifact
 
 @pytest.fixture
